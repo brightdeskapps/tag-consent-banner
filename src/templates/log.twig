@@ -1,0 +1,41 @@
+{% extends "_layouts/cp" %}
+{% set title = 'Consent log' %}
+{% set selectedSubnavItem = 'log' %}
+
+{% block actionButton %}
+    <form method="post" action="{{ cpUrl('tag-consent-banner/export') }}">
+        {{ csrfInput() }}
+        <button class="btn" type="submit">Export CSV</button>
+    </form>
+{% endblock %}
+
+{% block content %}
+    <p>Choices from the last {{ retentionDays }} days. Necessary cookies are always enabled.</p>
+    {% if records %}
+        <table class="data fullwidth">
+            <thead>
+                <tr>
+                    {% for label in ['Recorded (UTC)', 'Site', 'Choice', 'Analytics', 'Marketing', 'Preferences', 'Policy version'] %}
+                        <th scope="col">{{ label }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in records %}
+                    <tr>
+                        <td>{{ row.recordedAt }}</td>
+                        <td>{{ row.siteName }}</td>
+                        <td>{{ {reject: 'Rejected optional', accept: 'Accepted all', custom: 'Selected categories'}[row.decision] }}</td>
+                        <td>{{ row.analytics ? 'Allowed' : 'Denied' }}</td>
+                        <td>{{ row.marketing ? 'Allowed' : 'Denied' }}</td>
+                        <td>{{ row.preferences ? 'Allowed' : 'Denied' }}</td>
+                        <td>{{ row.policyVersion }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% if before %}<p><a href="{{ cpUrl('tag-consent-banner', {before: before}) }}">Older choices</a></p>{% endif %}
+    {% else %}
+        <p>No choices have been recorded in this period.</p>
+    {% endif %}
+{% endblock %}

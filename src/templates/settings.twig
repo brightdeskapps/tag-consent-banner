@@ -1,0 +1,65 @@
+{% import "_includes/forms" as forms %}
+
+<h2>Banner text</h2>
+{% for key in ['title', 'message', 'dialog', 'accept', 'reject', 'manage', 'save', 'change', 'cancel'] %}
+    {% if key == 'dialog' %}<details><summary>Buttons and preferences title</summary>{% endif %}
+    {% set label = {
+        title: 'Banner title', message: 'Banner message', dialog: 'Preferences title',
+        accept: 'Accept button', reject: 'Reject button', manage: 'Choose button',
+        save: 'Save button', change: 'Change settings link', cancel: 'Cancel button'
+    }[key] %}
+    {% set config = {label: label, name: 'copy[' ~ key ~ ']', value: settings.copy[key] ?? '', placeholder: defaults[key]} %}
+    {{ key == 'message' ? forms.textareaField(config|merge({rows: 2})) : forms.textField(config) }}
+{% endfor %}
+</details>
+
+<hr>
+<details>
+<summary>Category labels and controls</summary>
+{% for key in ['necessary', 'analytics', 'marketing', 'preferences'] %}
+    {% if key == 'necessary' %}
+        <p><strong>Necessary</strong> is always on.</p>
+    {% else %}
+        {{ forms.lightswitchField({label: 'Offer ' ~ key, name: 'categories[' ~ key ~ ']', on: settings.categories[key] ?? false}) }}
+    {% endif %}
+    {{ forms.textField({label: key|capitalize ~ ' label', name: 'copy[' ~ key ~ 'Label]', value: settings.copy[key ~ 'Label'] ?? '', placeholder: defaults[key ~ 'Label']}) }}
+    {{ forms.textField({label: key|capitalize ~ ' description', name: 'copy[' ~ key ~ 'Description]', value: settings.copy[key ~ 'Description'] ?? '', placeholder: defaults[key ~ 'Description']}) }}
+{% endfor %}
+</details>
+
+<hr>
+<details>
+<summary>Appearance and policy</summary>
+{{ forms.selectField({label: 'Banner position', name: 'position', options: {top: 'Top', bottom: 'Bottom'}, value: settings.position, errors: settings.getErrors('position')}) }}
+{% for key, label in {accent: 'Action colour', surface: 'Background colour', text: 'Text colour'} %}
+    {{ forms.textField({label: label, name: key, value: attribute(settings, key), instructions: 'Use a six-digit hex colour. Check text and focus contrast after changing colours.', errors: settings.getErrors(key)}) }}
+{% endfor %}
+{{ forms.textField({label: 'Consent cookie lifetime (days)', type: 'number', min: 1, max: 365, name: 'lifetimeDays', value: settings.lifetimeDays, errors: settings.getErrors('lifetimeDays')}) }}
+{{ forms.textField({label: 'Policy version', name: 'policyVersion', value: settings.policyVersion, instructions: 'Change this value to ask visitors to choose again.', errors: settings.getErrors('policyVersion')}) }}
+
+</details>
+
+<hr>
+<h2>Integrations and logging</h2>
+{{ forms.lightswitchField({label: 'Google Consent Mode v2', name: 'google', on: settings.google, instructions: 'Place craft.tagConsent.head() before your Google tag or container.'}) }}
+{{ forms.lightswitchField({label: 'Match known tags', name: 'autoBlock', on: settings.autoBlock, instructions: 'Pass your tracking markup to craft.tagConsent.autoBlock(). Use manual gating for tags outside that markup.'}) }}
+{{ forms.lightswitchField({label: 'Record consent choices', name: 'log', on: settings.log, instructions: 'Review records in Tag Consent Banner in the control panel.'}) }}
+{{ forms.textField({label: 'Log retention (days)', type: 'number', min: 1, max: 365, name: 'retentionDays', value: settings.retentionDays, errors: settings.getErrors('retentionDays')}) }}
+<hr>
+<h2>Site text</h2>
+<p>Leave a field blank to inherit the shared text.</p>
+{% for site in sites %}
+    <details>
+        <summary>{{ site.name }} ({{ site.language }})</summary>
+        {% for key, fallback in defaults %}
+            {% set label = key|replace({
+                'Label': ' label', 'Description': ' description',
+                'title': 'Banner title', 'message': 'Banner message',
+                'dialog': 'Preferences title', 'manage': 'Choose button',
+                'change': 'Change settings link'
+            })|capitalize %}
+            {% set config = {label: label, name: 'siteCopy[' ~ site.uid ~ '][' ~ key ~ ']', value: settings.siteCopy[site.uid][key] ?? '', placeholder: settings.copy[key] ?? fallback} %}
+            {{ key == 'message' ? forms.textareaField(config|merge({rows: 2})) : forms.textField(config) }}
+        {% endfor %}
+    </details>
+{% endfor %}

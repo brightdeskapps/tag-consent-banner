@@ -1,0 +1,34 @@
+<div id="bd-cookie-ui" data-bd-config="{{ config|json_encode|e('html_attr') }}">
+    <aside class="bd-banner bd-{{ position }}" hidden aria-labelledby="bd-cookie-title">
+        <div class="bd-banner-copy">
+            <h2 id="bd-cookie-title">{{ copy.title }}</h2>
+            <p>{{ copy.message }}</p>
+        </div>
+        <div class="bd-actions">
+            <button data-bd-open type="button" aria-haspopup="dialog">{{ copy.manage }}</button>
+            <button data-bd-decision="reject" type="button">{{ copy.reject }}</button>
+            <button data-bd-decision="accept" type="button">{{ copy.accept }}</button>
+        </div>
+    </aside>
+
+    <dialog aria-labelledby="bd-cookie-dialog-title" aria-describedby="bd-cookie-dialog-message">
+        <h2 id="bd-cookie-dialog-title">{{ copy.dialog }}</h2>
+        <p id="bd-cookie-dialog-message">{{ copy.message }}</p>
+        <div class="bd-categories">
+            {% for key in ['necessary']|merge(config.enabled) %}
+                <div class="bd-category">
+                    <label for="bd-cookie-{{ key }}">
+                        <strong>{{ copy[key ~ 'Label'] }}</strong>
+                        <span id="bd-cookie-{{ key }}-description">{{ copy[key ~ 'Description'] }}</span>
+                    </label>
+                    <input id="bd-cookie-{{ key }}" type="checkbox" aria-describedby="bd-cookie-{{ key }}-description"
+                        {% if key == 'necessary' %}disabled checked{% else %}data-bd-category="{{ key }}"{% endif %}>
+                </div>
+            {% endfor %}
+        </div>
+        <div class="bd-actions">
+            <button data-bd-close type="button">{{ copy.cancel }}</button>
+            <button data-bd-decision="custom" type="button" autofocus>{{ copy.save }}</button>
+        </div>
+    </dialog>
+</div>

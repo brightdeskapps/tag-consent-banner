@@ -1,0 +1,17 @@
+{
+  "name": "brightdesk/tag-consent-banner",
+  "description": "Gate optional scripts on cookie consent in Craft CMS 5 with Google Consent Mode v2.",
+  "type": "craft-plugin",
+  "license": "proprietary",
+  "authors": [{"name": "BrightDesk Apps", "email": "support@brightdeskapps.com", "homepage": "https://brightdeskapps.com"}],
+  "support": {"email": "support@brightdeskapps.com", "docs": "https://brightdeskapps.com/craft/cookie-consent"},
+  "require": {"php": ">=8.2", "craftcms/cms": "^5.0"},
+  "autoload": {"psr-4": {"brightdesk\\tagconsentbanner\\": "src/"}},
+  "extra": {
+    "name": "Tag Consent Banner",
+    "handle": "tag-consent-banner",
+    "class": "brightdesk\\tagconsentbanner\\Plugin",
+    "documentationUrl": "https://brightdeskapps.com/craft/cookie-consent",
+    "changelogUrl": "https://brightdeskapps.com/craft/cookie-consent#changelog"
+  }
+}
